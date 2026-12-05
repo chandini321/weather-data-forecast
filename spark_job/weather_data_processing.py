@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 
-import os, datetime
+import os, datetime, sys
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, from_unixtime, to_timestamp
 
 def main():
     # —────────────── CONFIG ─────────────────────────────────────────
-    project      = "mythic-aloe-457912-d5"
+    project      = "pioneering-flow-436606-t9"
     dataset      = "forecast"
-    table        = "weather_data"
-    temp_bucket  = "bq-temp-gds"
-    bucket       = "weather-data-gds"
-    today        = datetime.date.today().strftime("%Y-%m-%d")
-    input_path   = f"gs://{bucket}/weather/{today}/forecast.csv"
+    table        = "weather_analytics"
+    temp_bucket  = "bq-temp-project"
+    bucket       = "weather-data-project"  
+    source_date  = sys.argv[1] if len(sys.argv) > 1 else datetime.date.today().strftime("%Y-%m-%d")
+    input_path   = f"gs://{bucket}/weather/{source_date}/forecast.csv"
 
     # —──────────── SPARK SESSION ───────────────────────────────────
     spark = (

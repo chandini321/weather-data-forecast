@@ -82,7 +82,7 @@ with DAG(
         task_id="extract_weather_data",
         python_callable=_extract_openweather,
         requirements=[
-            "pandas==1.5.3",
+            "pandas==2.2.3",
             "requests==2.31.0",
         ],
         system_site_packages=True,

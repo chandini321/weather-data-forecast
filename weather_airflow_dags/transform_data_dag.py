@@ -10,6 +10,9 @@ default_args = {
     'retries': 1,
     'retry_delay': timedelta(minutes=5),
     'start_date': datetime(2026, 12, 5),
+    'email': ["chandinijami321@gmail.com"],
+    'email_on_failure': True,
+    'email_on_retry': False,
 }
 
 # Define the DAG

@@ -1,4 +1,4 @@
-
+import pendulum
 from airflow import DAG
 from airflow.utils.dates import days_ago
 from airflow.operators.trigger_dagrun import TriggerDagRunOperator
@@ -13,6 +13,9 @@ default_args = {
     "depends_on_past": False,
     "retries": 1,
     "retry_delay": timedelta(minutes=5),
+    "email": ["chandinijami321@gmail.com"],
+    "email_on_failure": True,
+    "email_on_retry": False,
 }
 
 
@@ -20,7 +23,8 @@ with DAG(
     dag_id="openweather_api_to_gcs",
     default_args=default_args,
     description="Fetch 5-day weather forecasts for multiple Indian cities and upload to GCS",
-    schedule_interval=None,
+    start_date=pendulum.datetime(2026, 12, 6, tz="Asia/Kolkata"),
+    schedule="0 9 * * *",
     catchup=False,
     tags=["weather", "gcs"],
 ) as dag:

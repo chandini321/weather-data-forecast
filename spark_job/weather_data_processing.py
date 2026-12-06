@@ -7,8 +7,8 @@ from pyspark.sql.functions import col, from_unixtime, lit, to_timestamp
 def main():
     # —────────────── CONFIG ─────────────────────────────────────────
     project      = "pioneering-flow-436606-t9"
-    dataset      = "forecast"
-    table        = "weather_analytics"
+    dataset      = "weather_analytics"
+    table        = "forecast"
     temp_bucket  = "bq-temp-project"
     bucket       = "weather-data-project"  
     source_date  = sys.argv[1] if len(sys.argv) > 1 else datetime.date.today().strftime("%Y-%m-%d")

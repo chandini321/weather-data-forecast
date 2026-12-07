@@ -12,7 +12,9 @@ def main():
     temp_bucket  = "bq-temp-project"
     bucket       = "weather-data-project"  
     source_date  = sys.argv[1] if len(sys.argv) > 1 else datetime.date.today().strftime("%Y-%m-%d")
+    run_suffix   = sys.argv[2] if len(sys.argv) > 2 else datetime.datetime.utcnow().strftime("%Y%m%dT%H%M%S")
     input_path   = f"gs://{bucket}/weather/{source_date}/forecast.csv"
+    staging_table = f"{project}.{dataset}.forecast_staging_{run_suffix}"
 
     # —──────────── SPARK SESSION ───────────────────────────────────
     spark = (
@@ -64,17 +66,22 @@ def main():
             col("`wind.gust`").cast("double").alias("wind_gust"),
             col("`sys.pod`").alias("sys_pod"),
             rain_3h.alias("rain_3h"),
+            col("city").alias("city"),
+            col("country").alias("country"),
         )
+        .dropDuplicates(["city", "dt"])
     )
 
-    # —────────── WRITE TO BIGQUERY ─────────────────────────────────
+    # Write each run to its own staging table. The Airflow DAG merges it into
+    # the target table by (city, dt), so retries do not append duplicate rows.
     (
         df2.write
            .format("bigquery")
-           .option("table", f"{project}.{dataset}.{table}")
+           .mode("overwrite")
+           .option("table", staging_table)
            .option("temporaryGcsBucket", temp_bucket)
            .option("createDisposition", "CREATE_IF_NEEDED")
-           .option("writeDisposition", "WRITE_APPEND")
+           .option("writeDisposition", "WRITE_TRUNCATE")
            .save()
     )
 

@@ -2,7 +2,7 @@
 
 import os, datetime, sys
 from pyspark.sql import SparkSession
-from pyspark.sql.functions import col, from_unixtime, lit, to_timestamp
+from pyspark.sql.functions import coalesce, col, from_unixtime, lit, to_timestamp
 
 def main():
     # —────────────── CONFIG ─────────────────────────────────────────
@@ -35,9 +35,9 @@ def main():
 
     # OpenWeather omits this field from the CSV when no forecast row has rain.
     rain_3h = (
-        col("`rain.3h`").cast("double")
+        coalesce(col("`rain.3h`").cast("double"), lit(0.0))
         if "rain.3h" in df.columns
-        else lit(None).cast("double")
+        else lit(0.0).cast("double")
     )
 
     # —────────── CAST & RENAME ─────────────────────────────────────
